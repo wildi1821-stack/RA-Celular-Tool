@@ -1,0 +1,55 @@
+name: Windows x64 beta
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Test and build portable
+        shell: pwsh
+        run: ./build_windows.ps1
+      - name: Smoke test packaged GUI
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath 'dist\RA Celular\RA Celular.exe' -PassThru
+          try {
+            Start-Sleep -Seconds 12
+            $p.Refresh()
+            if ($p.HasExited) { throw "GUI exited prematurely: $($p.ExitCode)" }
+            if ($p.MainWindowHandle -eq 0) { throw 'No main window detected' }
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+          & $iscc installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+      - name: Package and hash
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release -Force | Out-Null
+          Copy-Item 'RA-Celular-portable.zip','installer-output\RA-Celular-Setup.exe' release
+          $files = @('dist\RA Celular\RA Celular.exe','release\RA-Celular-portable.zip','release\RA-Celular-Setup.exe')
+          $files | ForEach-Object { $h = Get-FileHash -Algorithm SHA256 -LiteralPath $_; "$($h.Hash.ToLowerInvariant())  $(Split-Path $_ -Leaf)" } | Set-Content -Encoding ascii release\SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RA-Celular-Windows-x64-beta
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
