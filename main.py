@@ -13,6 +13,7 @@ from core.firmware_catalog import inventory
 from PySide6.QtWidgets import QInputDialog, QMessageBox, QDialog
 from core.recovery import reboot, ACTIONS
 from core.backup import backup, restore, FOLDERS
+from core import platform_tools
 from datetime import datetime
 
 class Scan(QThread):
@@ -157,7 +158,7 @@ class Window(QMainWindow):
         if not ok: return
         serial,ok=QInputDialog.getText(self,'Respaldo','Serie exacta del dispositivo autorizado')
         if not ok or not serial: return
-        tool=self.tools/'adb.exe' if self.tools else 'adb'
+        tool=platform_tools.resolve('adb', self.tools)
         if action=='Crear copia':
             folder,ok=QInputDialog.getItem(self,'Respaldo','Carpeta',list(FOLDERS),0,False)
             if not ok: return
@@ -237,7 +238,7 @@ class Window(QMainWindow):
         mode,ok=QInputDialog.getItem(self,"Reinicio","Modo",list(ACTIONS[transport]),0,False)
         if not ok: return
         if QMessageBox.question(self,"Confirmar",f"Reiniciar {serial} mediante {transport} en modo {mode}? Guarda tu trabajo antes de continuar.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes: return
-        tool=self.tools/(transport+".exe") if self.tools else transport
+        tool=platform_tools.resolve(transport, self.tools)
         self.rec.setEnabled(False)
         self.recovery_worker=RecoveryWorker((transport,serial,mode,True,tool))
         self.recovery_worker.result.connect(self.recovery_result)

@@ -1,0 +1,21 @@
+PLATFORM-TOOLS OFICIALES (Google)
+=================================
+
+Coloca en ESTA carpeta los binarios oficiales de Android Platform-Tools
+para que el .exe traiga su propio adb y funcione sin instalacion externa.
+
+Descarga oficial:
+  https://developer.android.com/tools/releases/platform-tools
+
+Archivos minimos para Windows (copiarlos aqui):
+  - adb.exe
+  - fastboot.exe
+  - AdbWinApi.dll
+  - AdbWinUsbApi.dll
+
+Notas:
+  - Son binarios de Google; mantenlos actualizados tu mismo bajando
+    la version nueva y reemplazando estos archivos.
+  - Si esta carpeta esta vacia, el build funciona igual: el programa
+    usara la carpeta que el tecnico seleccione en la interfaz o el PATH.
+  - El orden de busqueda es: carpeta seleccionada > estos binarios > PATH.

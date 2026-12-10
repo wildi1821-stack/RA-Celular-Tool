@@ -1,6 +1,7 @@
 import argparse,json
 from pathlib import Path
 from . import detector,android_detector,mtp_detector,processor_detector,driver_manager
+from . import platform_tools as platform_tools_mod
 from platforms.mediatek import advanced, diagnostics
 from platforms.qualcomm import diagnostics as qcom
 from platforms.unisoc import diagnostics as spd
@@ -9,8 +10,8 @@ from platforms.rockchip import diagnostics as rk
 from platforms.allwinner import diagnostics as aw
 from platforms.amlogic import diagnostics as aml
 def collect(platform_tools=None):
-    paths=[platform_tools/(n+'.exe') if platform_tools else n for n in ('adb','fastboot')]
-    report={'usb':[], 'usb_error':None,'portable':mtp_detector.scan(),'android':android_detector.scan(*paths)}
+    adb,fastboot=platform_tools_mod.paths(platform_tools)
+    report={'usb':[], 'usb_error':None,'portable':mtp_detector.scan(),'android':android_detector.scan(adb,fastboot)}
     try: report['usb']=list(detector.snapshot().values())
     except Exception as exc: report['usb_error']=str(exc)
     for d in report['android']['devices']: d['processor']=processor_detector.identify(d.get('info',{}))
