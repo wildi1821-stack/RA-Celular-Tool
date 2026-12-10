@@ -1,0 +1,1 @@
+"""Diagnóstico Google Pixel."""
