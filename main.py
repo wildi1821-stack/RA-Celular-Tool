@@ -103,12 +103,33 @@ class Window(QMainWindow):
             QMessageBox.information(dialog,'Compatibilidad informativa',json.dumps(result,ensure_ascii=False,indent=2))
         check.clicked.connect(check_version)
         diagnostic=QPushButton('Consultar diagnóstico Android'); layout.addWidget(diagnostic)
-        def show_diagnostic():
-            dialog.accept()
-            self.menu.setCurrentRow(list(self.sections).index('ADB / Fastboot'))
-            self.start()
-        diagnostic.clicked.connect(show_diagnostic)
+        progress=QProgressBar(); progress.setRange(0,1); progress.hide(); layout.addWidget(progress)
+        log=QPlainTextEdit(); log.setReadOnly(True); layout.addWidget(log)
         close=QPushButton('Cerrar'); close.clicked.connect(dialog.accept); layout.addWidget(close)
+        def show_diagnostic():
+            if self.worker and self.worker.isRunning():
+                QMessageBox.warning(dialog,'Diagnóstico','Ya hay una consulta en curso.'); return
+            diagnostic.setEnabled(False); close.setEnabled(False)
+            progress.setRange(0,0); progress.show(); log.clear()
+            log.appendPlainText('Consultando dispositivos Android...')
+            worker=Scan(self.tools)
+            dialog.scan_worker=worker
+            def result(report):
+                log.appendPlainText(json.dumps(report.get('android',[]),ensure_ascii=False,indent=2))
+            def failure(message):
+                log.appendPlainText('Error: '+message)
+            def done():
+                progress.setRange(0,1); progress.setValue(1); progress.hide()
+                diagnostic.setEnabled(True); close.setEnabled(True)
+            worker.result.connect(result); worker.failure.connect(failure); worker.finished.connect(done)
+            worker.start()
+        diagnostic.clicked.connect(show_diagnostic)
+        def guard_close(event):
+            worker=getattr(dialog,'scan_worker',None)
+            if worker and worker.isRunning(): event.ignore()
+            else: event.accept()
+        dialog.closeEvent=guard_close
+        dialog.finished.connect(lambda _: getattr(dialog,'scan_worker',None) and dialog.scan_worker.wait())
         dialog.exec()
     def models(self):
         query,ok=QInputDialog.getText(self,'Catálogo local','Marca, modelo o procesador (vacío: todos)')
