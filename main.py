@@ -3,6 +3,7 @@ from pathlib import Path
 from PySide6.QtCore import QThread, Signal, QTimer
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QListWidget,QPlainTextEdit,QLabel,QProgressBar,QFileDialog)
 from core.device_manager import collect
+from platforms.google.compatibility import assess
 from core.detector import snapshot
 from core.monitor import Monitor
 from core.model_catalog import Catalog
@@ -92,6 +93,15 @@ class Window(QMainWindow):
         details=QLabel('Android 14 y 15: compatibilidad reportada, no verificada en nuestro taller.\\nModelos reportados: Pixel 5, 8 y 9; no todos admiten oficialmente ambas versiones.\\nLiberación temporal: puede perderse tras reinicio, actualización o restablecimiento.\\nNo es una liberación oficial. Este módulo no modifica restricciones del sistema.')
         details.setWordWrap(True); details.hide(); layout.addWidget(details)
         unlock.clicked.connect(lambda: details.show())
+        check=QPushButton('Comprobar versión declarada'); layout.addWidget(check)
+        def check_version():
+            model,ok=QInputDialog.getText(dialog,'Google Pixel','Modelo declarado (ej. Pixel 8)')
+            if not ok: return
+            version,ok=QInputDialog.getText(dialog,'Android','Versión instalada')
+            if not ok: return
+            result=assess('Google',model,version)
+            QMessageBox.information(dialog,'Compatibilidad informativa',json.dumps(result,ensure_ascii=False,indent=2))
+        check.clicked.connect(check_version)
         diagnostic=QPushButton('Consultar diagnóstico Android'); layout.addWidget(diagnostic)
         def show_diagnostic():
             dialog.accept()
