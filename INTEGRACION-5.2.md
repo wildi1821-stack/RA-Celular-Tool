@@ -1,0 +1,4 @@
+# Integración 5.2 — avance parcial
+Fuentes consultadas: https://github.com/xmz7891/XMF-flash-tool y https://github.com/Sharif-bot-cmd/Quantum-Silicon-Core-Loader (documentación pública). La descarga git falló por resolución DNS. No se ha copiado código externo ni ejecutado binarios externos.
+Implementación independiente: core/image_metadata.py, incorporada al informe existente de firmware. Reconoce cabeceras boot, vendor boot, AVB, OTA payload, sparse, ELF, Zstandard, CPIO y ZIP. No extrae imágenes ni verifica firmas. No habilita escritura. Se preserva el comportamiento anterior.
+Pruebas: 131 aprobadas en Linux; 6 nuevas. Pendientes: revisión del código externo, licencias por archivo, extracción avanzada, herramientas Android, descargas, mejoras de plataformas, GUI en Windows, compilación y pruebas físicas. No se ha publicado en GitHub.

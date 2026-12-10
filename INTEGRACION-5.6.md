@@ -1,0 +1,1 @@
+Integración propia de los analizadores existentes Scatter y Qualcomm XML en el administrador de firmware, accesible desde la interfaz existente. Límite de 8 MiB, errores explícitos y ninguna escritura en dispositivos. No se importó código externo. No se verificó hardware ni compilación Windows.

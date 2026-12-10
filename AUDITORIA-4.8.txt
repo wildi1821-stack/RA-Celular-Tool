@@ -1,0 +1,5 @@
+Beta de código fuente 4.8 — revisión parcial estática y regresión Linux.
+Correcciones: validación de carpeta Platform-Tools, segunda fila de controles, indicador de consulta vuelve a reposo, rechazo de raíz de respaldo enlazada, versión del instalador.
+125 pruebas unitarias aprobadas en Linux; sintaxis Python comprobada.
+Pendientes: PySide6 no disponible, pruebas GUI y Windows, dispositivos reales, validación de catálogos y firmas, integración gráfica del planificador de flasheo. Escritura de firmware bloqueada. No se ha compilado EXE. No se ha auditado exhaustivamente cada función ni medido rendimiento.
+Compilación: Windows x64 con Python 3.12, ejecutar build_windows.ps1; Inno Setup 6 para installer.iss. Platform-Tools y drivers oficiales se obtienen por separado.
