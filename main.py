@@ -9,7 +9,7 @@ from core.model_catalog import Catalog
 from core.driver_manager import package_plan
 from core.firmware_manager import inspect
 from core.firmware_catalog import inventory
-from PySide6.QtWidgets import QInputDialog, QMessageBox
+from PySide6.QtWidgets import QInputDialog, QMessageBox, QDialog
 from core.recovery import reboot, ACTIONS
 from core.backup import backup, restore, FOLDERS
 from datetime import datetime
@@ -80,6 +80,26 @@ class Window(QMainWindow):
         self.monitor_button.toggled.connect(self.toggle_monitor)
         self.log.document().setMaximumBlockCount(500)
         models=QPushButton('Modelos'); models.clicked.connect(self.models); bar2.addWidget(models)
+        pixel=QPushButton('Google Pixel'); pixel.clicked.connect(self.pixel_dialog); bar2.addWidget(pixel)
+    def pixel_dialog(self):
+        dialog=QDialog(self); dialog.setWindowTitle('Google Pixel'); dialog.resize(540,380)
+        layout=QVBoxLayout(dialog)
+        logo=QLabel('<span style="color:#4285F4;font-size:36px;font-weight:bold">G</span> &nbsp; Google Pixel')
+        layout.addWidget(logo)
+        info=QLabel('UNLOCK de operador — información y diagnóstico')
+        info.setWordWrap(True); layout.addWidget(info)
+        unlock=QPushButton('UNLOCK'); layout.addWidget(unlock)
+        details=QLabel('Android 14 y 15: compatibilidad reportada, no verificada en nuestro taller.\\nModelos reportados: Pixel 5, 8 y 9; no todos admiten oficialmente ambas versiones.\\nLiberación temporal: puede perderse tras reinicio, actualización o restablecimiento.\\nNo es una liberación oficial. Este módulo no modifica restricciones del sistema.')
+        details.setWordWrap(True); details.hide(); layout.addWidget(details)
+        unlock.clicked.connect(lambda: details.show())
+        diagnostic=QPushButton('Consultar diagnóstico Android'); layout.addWidget(diagnostic)
+        def show_diagnostic():
+            dialog.accept()
+            self.menu.setCurrentRow(list(self.sections).index('ADB / Fastboot'))
+            self.start()
+        diagnostic.clicked.connect(show_diagnostic)
+        close=QPushButton('Cerrar'); close.clicked.connect(dialog.accept); layout.addWidget(close)
+        dialog.exec()
     def models(self):
         query,ok=QInputDialog.getText(self,'Catálogo local','Marca, modelo o procesador (vacío: todos)')
         if not ok: return
