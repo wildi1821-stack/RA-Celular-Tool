@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QInputDialog, QMessageBox, QDialog
 from core.recovery import reboot, ACTIONS
 from core.backup import backup, restore, FOLDERS
 from datetime import datetime
+from ui_network_unlock import open_network_unlock
 
 class Scan(QThread):
     result=Signal(dict)
@@ -82,6 +83,7 @@ class Window(QMainWindow):
         self.log.document().setMaximumBlockCount(500)
         models=QPushButton('Modelos'); models.clicked.connect(self.models); bar2.addWidget(models)
         pixel=QPushButton('Google Pixel'); pixel.clicked.connect(self.pixel_dialog); bar2.addWidget(pixel)
+        network=QPushButton('Network Unlock'); network.clicked.connect(lambda: open_network_unlock(self, self.report)); bar2.addWidget(network)
     def pixel_dialog(self):
         dialog=QDialog(self); dialog.setWindowTitle('Google Pixel'); dialog.resize(540,380)
         layout=QVBoxLayout(dialog)
@@ -89,7 +91,8 @@ class Window(QMainWindow):
         layout.addWidget(logo)
         info=QLabel('UNLOCK de operador — información y diagnóstico')
         info.setWordWrap(True); layout.addWidget(info)
-        unlock=QPushButton('UNLOCK'); layout.addWidget(unlock)
+        unlock=QPushButton('Información de liberación'); layout.addWidget(unlock)
+        official=QPushButton('Gestionar liberación oficial'); official.clicked.connect(lambda: open_network_unlock(dialog, self.report)); layout.addWidget(official)
         details=QLabel('Android 14 y 15: compatibilidad reportada, no verificada en nuestro taller.\\nModelos reportados: Pixel 5, 8 y 9; no todos admiten oficialmente ambas versiones.\\nLiberación temporal: puede perderse tras reinicio, actualización o restablecimiento.\\nNo es una liberación oficial. Este módulo no modifica restricciones del sistema.')
         details.setWordWrap(True); details.hide(); layout.addWidget(details)
         unlock.clicked.connect(lambda: details.show())
